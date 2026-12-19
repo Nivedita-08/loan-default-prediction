@@ -11,7 +11,7 @@ Lenders lose money in two ways: approving a borrower who later defaults, and rej
 ## Dataset
 
 - **Source:** [Give Me Some Credit (Kaggle)](https://www.kaggle.com/c/GiveMeSomeCredit), file `cs-training.csv`
-- **Size:** 150,000 borrowers in the raw file, [FINAL ROWS] after cleaning
+- **Size:** 150,000 borrowers in the raw file, 120024 after cleaning
 - **Target:** `SeriousDlqin2yrs` (1 = serious delinquency within 2 years, 0 = no)
 - **Features (10):** revolving credit utilization, age, past-due counts (30-59, 60-89, 90+ days), debt ratio, monthly income, number of open credit lines, real estate loans, and dependents
 - **Class imbalance:** about 6.7% of borrowers default, so accuracy is a misleading metric (a model predicting "no default" for everyone would score about 93%).
@@ -25,7 +25,7 @@ Lenders lose money in two ways: approving a borrower who later defaults, and rej
    - Removed duplicates, ages under 18, and the placeholder codes 96 and 98 in the past-due count columns (these are not real counts).
 2. **Train-test split:** stratified 80/20 split, so both sets keep the same default rate. Capping and scaling were done after the split to avoid leakage.
 3. **Outlier handling:** `RevolvingUtilizationOfUnsecuredLines`, `DebtRatio` and `MonthlyIncome` were capped at the 99th percentile, calculated on the training set only.
-4. **Multicollinearity:** checked with VIF. [WRITE YOUR RESULT, e.g. "all features had VIF below 5"]
+4.**Multicollinearity**: checked with VIF. All features scored below 1.4 (well under the common threshold of 5), so no features were removed.
 5. **Class imbalance:** [class weights / scale_pos_weight / SMOTE: WRITE WHAT YOU USED]
 6. **Models:** Logistic Regression (baseline, scaled features), Random Forest, and XGBoost tuned with `RandomizedSearchCV` (5-fold stratified cross-validation, scored on ROC-AUC)
 7. **Evaluation:** ROC-AUC, PR-AUC, precision and recall on the default class, plus confusion matrices
@@ -57,15 +57,15 @@ Lenders lose money in two ways: approving a borrower who later defaults, and rej
 
 ![SHAP summary](images/shap_summary.png)
 
-The strongest drivers of default risk are **[FEATURE 1]**, **[FEATURE 2]** and **[FEATURE 3]**. [WRITE 2 PLAIN-ENGLISH LINES]
+The strongest drivers of default risk are credit utilization (RevolvingUtilizationOfUnsecuredLines), 30-59 day late payments and 90+ day late payments. Borrowers who use most of their available credit and have a history of late payments are more likely to default, while older borrowers are less likely to. Income, number of dependents and real estate loans had the smallest influence.
 
 ## Business Recommendation
 
 | Threshold | Defaults caught (recall) | Precision | Customers rejected |
 |---|---|---|---|
-| [ ] | [ ]% | [ ]% | [ ]% |
-| [ ] | [ ]% | [ ]% | [ ]% |
-| [ ] | [ ]% | [ ]% | [ ]% |
+| 0.3 | 88.1% | 14.4% | 42.1% |
+| **0.4** | **82.5%** | **17.4%** | **32.7%** |
+| 0.5 | 76.1% | 21.2% | 24.7% |
 
 The default 0.5 cutoff is a poor choice for imbalanced data. At a threshold of **[X]**, the model catches **[Y]%** of defaulters while rejecting **[Z]%** of applicants. I chose this point because [REASON]. A real lender would set the threshold using its own cost figures for a loss versus a lost customer.
 
